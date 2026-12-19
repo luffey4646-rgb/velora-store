@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8f4" />
+    <title>Dropnova - Discover Better</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="announcement">Free shipping on orders over $50 <span>Shop now</span></div>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Dropnova home">
+        <span class="brand-mark">D</span>
+        <span>Dropnova</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#shop">Shop</a>
+        <a href="#new">New arrivals</a>
+        <a href="#categories">Categories</a>
+        <a href="#about">Our story</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-button" type="button" aria-label="Search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg>
+        </button>
+        <button class="cart-button" type="button" aria-label="Open cart">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2l2 10h10l2-7H7"></path><circle cx="9" cy="19" r="1"></circle><circle cx="17" cy="19" r="1"></circle></svg>
+          <span class="cart-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="new">
+        <div class="hero-copy">
+          <p class="eyebrow">Curated for everyday life</p>
+          <h1>Useful finds.<br /><em>Beautifully chosen.</em></h1>
+          <p class="hero-text">Discover thoughtfully selected products that bring more ease, style and joy to your everyday.</p>
+          <div class="hero-actions">
+            <a class="primary-button" href="#shop">Explore collection <span>→</span></a>
+            <a class="text-button" href="#about">How we choose <span>↗</span></a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-orbit orbit-one"></div>
+          <div class="hero-orbit orbit-two"></div>
+          <div class="hero-card">
+            <img src="https://images.unsplash.com/photo-1584302179602-e4c3d3fd629d?auto=format&fit=crop&w=1000&q=88" alt="Comfortable everyday travel pillow" />
+            <div class="hero-badge">
+              <span>Editor's pick</span>
+              <strong>CloudRest</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="trust-row" aria-label="Store benefits">
+        <div><span class="trust-icon">✓</span><p><strong>Quality checked</strong><small>Every product reviewed</small></p></div>
+        <div><span class="trust-icon">↺</span><p><strong>Easy returns</strong><small>30-day return policy</small></p></div>
+        <div><span class="trust-icon">♧</span><p><strong>Secure checkout</strong><small>Protected payments</small></p></div>
+      </section>
+
+      <section class="products-section" id="shop">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Made for your life</p>
+            <h2>Trending now</h2>
+          </div>
+          <a class="text-button" href="#categories">View all <span>→</span></a>
+        </div>
+        <div class="products-grid" id="products-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="story" id="about">
+        <div class="story-art">
+          <img src="https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=900&q=85" alt="Curated self-care products" />
+          <span class="story-seal">CURATED<br />WITH CARE</span>
+        </div>
+        <div class="story-copy">
+          <p class="eyebrow">The Dropnova edit</p>
+          <h2>Good finds should feel <em>effortless.</em></h2>
+          <p>We search for distinctive, useful products and share only the ones that earn a place in your routine.</p>
+          <a class="primary-button" href="#shop">Discover the collection <span>→</span></a>
+        </div>
+      </section>
+    </main>
+
+    <aside class="cart-drawer" aria-hidden="true">
+      <div class="cart-header">
+        <h2>Your cart</h2>
+        <button class="cart-close" type="button" aria-label="Close cart">×</button>
+      </div>
+      <div class="cart-items"></div>
+      <div class="cart-footer">
+        <div class="cart-total"><span>Total</span><strong>$0.00</strong></div>
+        <button class="checkout-button" type="button">Checkout securely</button>
+      </div>
+    </aside>
+    <div class="drawer-overlay"></div>
+    <div class="toast" role="status"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
