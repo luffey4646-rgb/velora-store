@@ -6,7 +6,8 @@ const cartCountEl = document.querySelector(".cart-count");
 const cartTotalEl = document.querySelector(".cart-total strong");
 const toastEl = document.querySelector(".toast");
 let products = [];
-let cart = [];
+let cart = JSON.parse(localStorage.getItem("velora-cart") || "[]");
+let activeCategory = "All";
 const demoProducts = [
   {
     id: "1",
@@ -50,6 +51,15 @@ function formatPrice(value) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(value || 0));
 }
 
+function escapeHtml(value) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
 function showToast(message) {
   toastEl.textContent = message;
   toastEl.classList.add("show");
@@ -70,15 +80,24 @@ function closeCart() {
 }
 
 function renderProducts() {
-  productGrid.innerHTML = products.map((product) => `
+  const visibleProducts = activeCategory === "All"
+    ? products
+    : products.filter((product) => product.category === activeCategory);
+
+  if (!visibleProducts.length) {
+    productGrid.innerHTML = '<p>No products found in this category.</p>';
+    return;
+  }
+
+  productGrid.innerHTML = visibleProducts.map((product) => `
     <article class="product-card">
       <div class="product-image">
-        <img src="${product.image}" alt="${product.title}" />
-        <span class="product-tag">${product.category}</span>
-        <button class="quick-add" type="button" data-product-id="${product.id}">Quick add</button>
+        <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.title)}" />
+        <span class="product-tag">${escapeHtml(product.category)}</span>
+        <button class="quick-add" type="button" data-product-id="${escapeHtml(product.id)}">Quick add</button>
       </div>
       <div class="product-details">
-        <h3>${product.title}</h3>
+        <h3>${escapeHtml(product.title)}</h3>
         <div class="product-price">
           <strong>${formatPrice(product.price)}</strong>
           ${product.compareAtPrice ? `<del>${formatPrice(product.compareAtPrice)}</del>` : ""}
@@ -93,6 +112,7 @@ function renderCart() {
   const total = cart.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
   cartCountEl.textContent = count;
   cartTotalEl.textContent = formatPrice(total);
+  localStorage.setItem("velora-cart", JSON.stringify(cart));
 
   if (!cart.length) {
     cartItemsEl.innerHTML = '<p class="cart-empty">Your cart is empty.</p>';
@@ -101,9 +121,9 @@ function renderCart() {
 
   cartItemsEl.innerHTML = cart.map((item) => `
     <div class="cart-item">
-      <img src="${item.image}" alt="" />
+      <img src="${escapeHtml(item.image)}" alt="" />
       <div>
-        <h3>${item.title}</h3>
+        <h3>${escapeHtml(item.title)}</h3>
         <strong>${formatPrice(item.price)}</strong>
         <div class="cart-item-controls">
           <button type="button" data-cart-action="decrease" data-product-id="${item.id}" aria-label="Decrease quantity">−</button>
@@ -118,7 +138,7 @@ function renderCart() {
 
 async function loadProducts() {
   try {
-    const response = await fetch("/api/products");
+    const response = await fetch("./api/products");
     if (!response.ok) throw new Error("Could not load products");
     products = await response.json();
   } catch (error) {
@@ -126,6 +146,84 @@ async function loadProducts() {
   }
   renderProducts();
 }
+
+document.querySelectorAll(".category-filter").forEach((button) => {
+  button.addEventListener("click", () => {
+    activeCategory = button.dataset.category;
+    document.querySelectorAll(".category-filter").forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+    renderProducts();
+  });
+});
+
+document.querySelector(".filter-reset").addEventListener("click", () => {
+  activeCategory = "All";
+  document.querySelectorAll(".category-filter").forEach((item) => {
+    item.classList.toggle("active", item.dataset.category === "All");
+  });
+  renderProducts();
+});
+
+const searchModal = document.querySelector(".search-modal");
+const searchInput = document.querySelector("#search-input");
+const searchResults = document.querySelector(".search-results");
+
+function openSearch() {
+  searchModal.classList.add("open");
+  searchModal.setAttribute("aria-hidden", "false");
+  drawerOverlay.classList.add("open");
+  searchInput.focus();
+  renderSearchResults("");
+}
+
+function closeSearch() {
+  searchModal.classList.remove("open");
+  searchModal.setAttribute("aria-hidden", "true");
+  drawerOverlay.classList.remove("open");
+  searchInput.value = "";
+}
+
+function renderSearchResults(query) {
+  const normalized = query.trim().toLowerCase();
+  const matches = products.filter((product) =>
+    `${product.title} ${product.category} ${product.description || ""}`.toLowerCase().includes(normalized)
+  ).slice(0, 6);
+
+  searchResults.innerHTML = matches.length
+    ? matches.map((product) => `
+      <button class="search-result" type="button" data-product-id="${escapeHtml(product.id)}">
+        <img src="${escapeHtml(product.image)}" alt="" />
+        <span><strong>${escapeHtml(product.title)}</strong><span>${escapeHtml(product.category)}</span></span>
+        <strong>${formatPrice(product.price)}</strong>
+      </button>
+    `).join("")
+    : '<p>No matching products.</p>';
+}
+
+document.querySelector(".search-button").addEventListener("click", openSearch);
+document.querySelector(".search-close").addEventListener("click", closeSearch);
+searchInput.addEventListener("input", () => renderSearchResults(searchInput.value));
+drawerOverlay.addEventListener("click", () => {
+  closeCart();
+  closeSearch();
+});
+searchResults.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-product-id]");
+  if (!button) return;
+  const product = products.find((item) => item.id === button.dataset.productId);
+  if (!product) return;
+  closeSearch();
+  document.querySelector("#shop").scrollIntoView({ behavior: "smooth" });
+  showToast(`${product.title} ready to shop`);
+});
+
+document.querySelector(".newsletter-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const email = new FormData(event.currentTarget).get("email");
+  localStorage.setItem("velora-newsletter-email", String(email));
+  event.currentTarget.reset();
+  showToast("Welcome to the Velora list");
+});
 
 productGrid.addEventListener("click", (event) => {
   const button = event.target.closest("[data-product-id]");

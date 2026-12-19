@@ -159,12 +159,46 @@ function serveStatic(req, res) {
 }
 
 const server = http.createServer(async (req, res) => {
+  if (req.method === "GET" && req.url === "/api/health") {
+    json(res, 200, { status: "ok", store: "Velora" });
+    return;
+  }
+
+  if (req.method === "GET" && req.url === "/api/config") {
+    json(res, 200, {
+      zendropConfigured: Boolean(process.env.ZENDROP_API_URL && process.env.ZENDROP_API_KEY),
+      shopifyConfigured: Boolean(process.env.SHOPIFY_STORE_DOMAIN && process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN)
+    });
+    return;
+  }
+
   if (req.method === "GET" && req.url === "/api/products") {
     try {
       json(res, 200, await getProducts());
     } catch (error) {
       json(res, 502, { error: error.message });
     }
+    return;
+  }
+
+  if (req.method === "POST" && req.url === "/api/newsletter") {
+    let body = "";
+    req.on("data", (chunk) => {
+      body += chunk;
+      if (body.length > 10000) req.destroy();
+    });
+    req.on("end", () => {
+      try {
+        const parsed = JSON.parse(body || "{}");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(parsed.email || ""))) {
+          json(res, 400, { error: "Enter a valid email address" });
+          return;
+        }
+        json(res, 201, { subscribed: true });
+      } catch {
+        json(res, 400, { error: "Invalid request" });
+      }
+    });
     return;
   }
 
