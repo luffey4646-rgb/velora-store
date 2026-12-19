@@ -1,4 +1,4 @@
-name: Deploy Dropnova to GitHub Pages
+name: Deploy Velora to GitHub Pages
 
 on:
   push:
